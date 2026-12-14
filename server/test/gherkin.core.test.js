@@ -1002,6 +1002,41 @@ t('un Espía muerto no lee el Grimorio', () => {
   no(G.getPublicState(g, by(g, 'SPY').id, false).viewerSeesGrimoire);
 });
 
+// ── Nadie ve los roles ajenos de noche (salvo Espía/Viuda) ───────────
+G_('Roles ocultos de noche');
+t('el Alcalde (y cualquier rol) solo ve su propio personaje de noche', () => {
+  const g = mk(['MAYOR', 'MONK', 'EMPATH', 'SOLDIER', 'POISONER', 'IMP', 'RECLUSE']);
+  G.startNight(g);
+  const mayor = by(g, 'MAYOR');
+  const view = G.getPublicState(g, mayor.id, false, {});
+  no(view.viewerSeesGrimoire, 'el Alcalde no lee el Grimorio');
+  eq(view.players.filter(p => p.role).length, 1, 'solo debe viajar el rol propio');
+  eq(view.players.find(p => p.id === mayor.id).role, 'MAYOR', 'su propio rol sí');
+  eq(view.players.filter(p => p.role && p.id !== mayor.id).length, 0, 'ningún rol ajeno');
+});
+t('un ganador de una partida anterior no revela roles en la noche', () => {
+  const g = mk(['MAYOR', 'MONK', 'EMPATH', 'SOLDIER', 'POISONER', 'IMP', 'RECLUSE']);
+  g.winner = 'good'; g.winReason = 'partida anterior';
+  G.startNight(g);
+  no(g.winner, 'startNight limpia el ganador anterior');
+  no(g.winReason, 'startNight limpia el motivo anterior');
+  // Incluso si el flag volviera a aparecer a mitad de noche, la vista no
+  // debe proyectar el reparto completo a los jugadores.
+  g.winner = 'evil';
+  const mayor = by(g, 'MAYOR');
+  const view = G.getPublicState(g, mayor.id, false, {});
+  eq(view.players.filter(p => p.role && p.id !== mayor.id).length, 0, 'ningún rol ajeno');
+});
+t('de noche tampoco se filtran los roles creídos de los demás', () => {
+  const g = mk(['MAYOR', 'MONK', 'EMPATH', 'SOLDIER', 'POISONER', 'IMP', 'RECLUSE']);
+  g.winner = 'good';
+  G.startNight(g);
+  const mayor = by(g, 'MAYOR');
+  const view = G.getPublicState(g, mayor.id, false, {});
+  ok(view.players.filter(p => p.id !== mayor.id).every(p => p.drunkAs === null && p.believedRole === null),
+    'la capa de percepción ajena no viaja');
+});
+
 // ════════════════════════════════════════════════════════════════════
 console.log('\n' + '═'.repeat(70));
 console.log(`RESULTADO:  ${pass} OK   ${fail} FALLOS   (${pass + fail} pruebas)`);

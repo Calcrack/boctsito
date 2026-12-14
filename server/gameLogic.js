@@ -147,6 +147,10 @@ function replacePlayer(game, playerId, { name, discordId, discordTag, avatar } =
 
 // ── Role Distribution ──────────────────────────────────────────────
 function distributeRoles(game, selectedRoleIds) {
+  // Reparto nuevo = partida nueva: un ganador anterior no debe sobrevivir
+  // (revelaría todos los roles en cuanto empiece la noche).
+  game.winner = null;
+  game.winReason = null;
   const n = game.players.length;
   if (n < 5 || n > 15) throw new Error('Se requieren entre 5 y 15 jugadores');
 
@@ -3351,6 +3355,10 @@ function startDay(game) {
 }
 
 function startNight(game) {
+  // Un anochecer nuevo pertenece a una partida en curso: limpia el resultado
+  // anterior. Si queda `winner`, `getPublicState` revelaría todos los roles.
+  game.winner = null;
+  game.winReason = null;
   // El Roshambo pendiente se descarta al anochecer: el día ya está gastado.
   game.pendingRoshambo = null;
   // Barbero muerto durante el día: abre el paso del Demonio para esta noche.
@@ -3576,6 +3584,10 @@ function getPublicState(game, viewerId, isNarrator, presence = {}) {
   const { players, phase, dayNumber, nightNumber, nominations, activeNomination, winner, smokeScreenPlayerId } = game;
 
   const viewer = players.find(p => p.id === viewerId);
+  // El reparto de roles solo se revela a todos al terminar la partida. No se
+  // usa `winner` a secas: un ganador viejo (partida anterior sin reiniciar)
+  // dejaba a todos los jugadores viendo los roles de los demás de noche.
+  const gameOver = phase === 'game_over';
   const viewerIsSpy = !isNarrator && seesGrimoire(viewer, game, phase);
   const currentNightActor = game.nightQueue?.[game.nightQueueIndex] || null;
 
@@ -3595,9 +3607,9 @@ function getPublicState(game, viewerId, isNarrator, presence = {}) {
     // El jugador NO ve su propio rol hasta que empieza la primera noche
     // (o cuando el narrador se lo revela explícitamente con REVEAL_ROLE).
     const meCanSeeOwnRole = isMe && (nightNumber >= 1 || p.showRole);
-    const canSeeRole  = isNarrator || meCanSeeOwnRole || phase === 'game_over' || !!winner || viewerIsSpy;
+    const canSeeRole  = isNarrator || meCanSeeOwnRole || gameOver || viewerIsSpy;
     // Capa 2: el jugador ve su rol CREÍDO (Marioneta/Lunático/Borracho), nunca el real.
-    const showSelfPerceived = isMe && !!p.believedRole && !winner;
+    const showSelfPerceived = isMe && !!p.believedRole && !gameOver;
     const perceivedDef = showSelfPerceived ? ROLES[p.believedRole] : null;
     const effectiveRole = showSelfPerceived ? p.believedRole : p.role;
     const displayRole = effectiveRole;
@@ -3615,10 +3627,10 @@ function getPublicState(game, viewerId, isNarrator, presence = {}) {
       poisoned:   isNarrator ? p.poisoned   : (isMe ? p.poisoned : false),
       protected:  isNarrator ? p.protected  : (isMe ? p.protected : false),
       isMaster:   isNarrator ? isMaster     : false,
-      isSmokeScreen: (isNarrator || !!winner) ? p.id === smokeScreenPlayerId : false,
+      isSmokeScreen: (isNarrator || gameOver) ? p.id === smokeScreenPlayerId : false,
       role:        canSeeRole ? effectiveRole : null,
-      drunkAs:     (isNarrator || !!winner) ? p.drunkAs : null,
-      believedRole:(isNarrator || !!winner) ? (p.believedRole || null) : null,
+      drunkAs:     (isNarrator || gameOver) ? p.drunkAs : null,
+      believedRole:(isNarrator || gameOver) ? (p.believedRole || null) : null,
       displayRole: canSeeRole ? displayRole   : null,
       type:        canSeeRole ? (perceivedDef ? perceivedDef.type : p.type) : null,
       alignment:   canSeeRole ? (perceivedDef ? perceivedDef.alignment : p.alignment) : null,
@@ -3735,7 +3747,7 @@ function getPublicState(game, viewerId, isNarrator, presence = {}) {
         allVoted: pendingVoterNames.length === 0,
       };
     }),
-    activeNomination, winner,
+    activeNomination, winner: gameOver ? winner : null,
     statusLog: isNarrator ? (game.statusLog || []) : undefined,
     advice: isNarrator ? computeAdvice(game) : undefined,
     // Guia del narrador: personajes que NO se automatizan a proposito.

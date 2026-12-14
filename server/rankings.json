@@ -5,7 +5,7 @@
     "avatar": "https://cdn.discordapp.com/avatars/1115070408811610134/0190f44648789e36ea825436d8e038e5.webp?size=64",
     "wins_as_good": 15,
     "wins_as_demon": 4,
-    "total_games": 69
+    "total_games": 70
   },
   "1000976704757575701": {
     "discordId": "1000976704757575701",
@@ -35,9 +35,9 @@
     "discordId": "707784492395528204",
     "name": "Yoshi",
     "avatar": "https://cdn.discordapp.com/avatars/707784492395528204/e3d4e789fb22644220fe3bcb9aee6c9a.webp?size=64",
-    "wins_as_good": 15,
+    "wins_as_good": 16,
     "wins_as_demon": 5,
-    "total_games": 67
+    "total_games": 68
   },
   "1189757757872685133": {
     "discordId": "1189757757872685133",
@@ -53,7 +53,7 @@
     "avatar": "https://cdn.discordapp.com/avatars/1180989287483854929/be7dd86b0d9458ccacecca99af570901.webp?size=64",
     "wins_as_good": 16,
     "wins_as_demon": 7,
-    "total_games": 81
+    "total_games": 82
   },
   "1065312881995956226": {
     "discordId": "1065312881995956226",
@@ -67,17 +67,17 @@
     "discordId": "1001956199400488970",
     "name": "Shady",
     "avatar": "https://cdn.discordapp.com/avatars/1001956199400488970/3a55d3b545e740af4635e152c86a6cab.webp?size=64",
-    "wins_as_good": 13,
+    "wins_as_good": 14,
     "wins_as_demon": 3,
-    "total_games": 79
+    "total_games": 80
   },
   "997676545298673674": {
     "discordId": "997676545298673674",
     "name": "Mauro",
     "avatar": "https://cdn.discordapp.com/avatars/997676545298673674/f7000562d4a831b767748871f08ff740.webp?size=64",
-    "wins_as_good": 7,
+    "wins_as_good": 8,
     "wins_as_demon": 1,
-    "total_games": 77
+    "total_games": 78
   },
   "1158870454124158996": {
     "discordId": "1158870454124158996",
@@ -139,16 +139,16 @@
     "discordId": "803810811209711656",
     "name": "eviL",
     "avatar": "https://cdn.discordapp.com/avatars/803810811209711656/e46d38f81df7622a2e3fe9928a5782c5.webp?size=64",
-    "wins_as_good": 0,
+    "wins_as_good": 1,
     "wins_as_demon": 0,
-    "total_games": 0
+    "total_games": 1
   },
   "419587381830746112": {
     "discordId": "419587381830746112",
     "name": "dafi",
     "avatar": "https://cdn.discordapp.com/avatars/419587381830746112/989fc6fbae51df3a3430088aaeb4e5b7.webp?size=64",
-    "wins_as_good": 0,
+    "wins_as_good": 1,
     "wins_as_demon": 0,
-    "total_games": 0
+    "total_games": 1
   }
 }
